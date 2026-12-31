@@ -408,8 +408,11 @@ internal fun MainActivity.syncFloatingGridBarImpl() {
     binding.floatingGridBar.visibility = if (showBar) View.VISIBLE else View.GONE
     if (!showBar) return
 
+    val divColor = ThemeManager.dividerColor(dark)
     binding.floatingGridBarCard.background = hudCardBackground(dark)
-    binding.gridEditDivider.setBackgroundColor(ThemeManager.dividerColor(dark))
+    binding.gridBarDividerMid.setBackgroundColor(divColor)
+    binding.gridEditDivider.setBackgroundColor(divColor)
+    binding.gridSettingsDivider.setBackgroundColor(divColor)
 
     val snapOn = project.grid.snap
     val editOn = binding.canvasStage.gridEditMode
@@ -843,28 +846,15 @@ internal fun MainActivity.showGridSlidersBottomPopup(initialTab: Int = 0) {
         setTextColor(txtPri)
         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
     }
-    val btnReset = TextView(this).apply {
-        text = "Reset"
-        textSize = 11.5f
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(danger)
-        setPadding(dp(10), dp(5), dp(10), dp(5))
-        background = ThemeManager.pillDrawable(this@showGridSlidersBottomPopup, dark, active = false, radiusDp = 8)
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { marginEnd = dp(6) }
-    }
     val btnClose = TextView(this).apply {
         text = "DONE"
         textSize = 11.5f
         typeface = Typeface.DEFAULT_BOLD
         setTextColor(txtPri)
-        setPadding(dp(10), dp(5), dp(10), dp(5))
+        setPadding(dp(12), dp(5), dp(12), dp(5))
         background = ThemeManager.pillDrawable(this@showGridSlidersBottomPopup, dark, active = true, radiusDp = 8)
     }
     hdr.addView(tvTitle)
-    hdr.addView(btnReset)
     hdr.addView(btnClose)
     card.addView(hdr)
 
@@ -1253,7 +1243,7 @@ internal fun MainActivity.showGridSlidersBottomPopup(initialTab: Int = 0) {
             setTextColor(txtSec)
             gravity = Gravity.CENTER
             setLineSpacing(dp(2).toFloat(), 1f)
-            setPadding(dp(12), dp(12), dp(12), dp(4))
+            setPadding(dp(12), dp(12), dp(12), dp(14))
         })
     }
 
@@ -1563,48 +1553,82 @@ internal fun MainActivity.showGridSlidersBottomPopup(initialTab: Int = 0) {
         syncGridOverlayState()
     }
 
-    btnReset.setOnClickListener {
-        if (currentAdvOn) {
-            val def = com.tzerone.tzphotoedit.model.AdvancedGridConfig()
-            syncing = true
-            swSyncAdv.isChecked = def.linkColsRows
-            setColsUi(def.cols)
-            setRowsUi(def.rows)
-            setOpacUiAdv(def.opacity)
-            swSnapOn.isChecked = true
-            swArtSnap.isChecked = true
-            swPosSnap.isChecked = true
-            swRotSnap.isChecked = true
-            setSnapFieldUi(14)
-            syncing = false
-            commitAdv { def }
-            refreshModePills(def.mode)
-        } else {
-            syncing = true
-            setHUi(3)
-            setVUi(3)
-            setSizeUi(50)
-            setOpacUiNorm(85)
-            swSnapOn.isChecked = true
-            swArtSnap.isChecked = true
-            swPosSnap.isChecked = true
-            swRotSnap.isChecked = true
-            setSnapFieldUi(14)
-            syncing = false
-            applyNormalGuides(3, 3)
-            project = project.copy(grid = project.grid.copy(size = 50, opacity = 85, showGuides = true))
-            binding.canvasStage.project = project
-            binding.canvasStage.grid = project.grid
-            syncGridOverlayState()
+    val btnResetDefaults = TextView(this).apply {
+        text = "Reset to Defaults"
+        textSize = 12.5f
+        typeface = Typeface.DEFAULT_BOLD
+        setTextColor(danger)
+        gravity = Gravity.CENTER
+        background = ThemeManager.pillDrawable(this@showGridSlidersBottomPopup, dark, active = false, radiusDp = 10)
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        setOnClickListener {
+            val confirmScaffold = ThemeManager.buildUnifiedPopupScaffold(
+                context = this@showGridSlidersBottomPopup,
+                title = "Reset to Defaults",
+                footerActions = listOf(
+                    ThemeManager.PopupFooterAction("CANCEL", txtSec) { d -> d.dismiss() },
+                    ThemeManager.PopupFooterAction("RESET", danger) { d ->
+                        d.dismiss()
+                        if (currentAdvOn) {
+                            val def = com.tzerone.tzphotoedit.model.AdvancedGridConfig()
+                            syncing = true
+                            swSyncAdv.isChecked = def.linkColsRows
+                            setColsUi(def.cols)
+                            setRowsUi(def.rows)
+                            setOpacUiAdv(def.opacity)
+                            swSnapOn.isChecked = true
+                            swArtSnap.isChecked = true
+                            swPosSnap.isChecked = true
+                            swRotSnap.isChecked = true
+                            setSnapFieldUi(14)
+                            syncing = false
+                            commitAdv { def }
+                            refreshModePills(def.mode)
+                        } else {
+                            syncing = true
+                            setHUi(3)
+                            setVUi(3)
+                            setSizeUi(50)
+                            setOpacUiNorm(85)
+                            swSnapOn.isChecked = true
+                            swArtSnap.isChecked = true
+                            swPosSnap.isChecked = true
+                            swRotSnap.isChecked = true
+                            setSnapFieldUi(14)
+                            syncing = false
+                            applyNormalGuides(3, 3)
+                            project = project.copy(grid = project.grid.copy(size = 50, opacity = 85, showGuides = true))
+                            binding.canvasStage.project = project
+                            binding.canvasStage.grid = project.grid
+                            syncGridOverlayState()
+                        }
+                        Toast.makeText(this@showGridSlidersBottomPopup, "Grid & Snap reset to defaults", Toast.LENGTH_SHORT).show()
+                    }
+                )
+            ) { body, _ ->
+                body.addView(TextView(this@showGridSlidersBottomPopup).apply {
+                    text = "Reset all Grid, Guide, and Snap settings for the current mode back to their default values?"
+                    textSize = 13f
+                    setTextColor(txtSec)
+                    setLineSpacing(dp(2).toFloat(), 1f)
+                    setPadding(dp(2), dp(6), dp(2), dp(6))
+                })
+            }
+            confirmScaffold.dialog.show()
         }
     }
+    secSwitch.addView(btnResetDefaults)
 
     refreshSwitchUi()
         selectTab(activeTab)
 
-    // Smooth drag-to-close on top drag handle bar
+    // Smooth drag-to-close on ENTIRE header area (handle bar + title bar)
     var dragStartRawY = 0f
-    handleWrap.setOnTouchListener { _, event ->
+    val headerDragListener = android.view.View.OnTouchListener { _, event ->
         when (event.actionMasked) {
             android.view.MotionEvent.ACTION_DOWN -> {
                 dragStartRawY = event.rawY
@@ -1634,6 +1658,8 @@ internal fun MainActivity.showGridSlidersBottomPopup(initialTab: Int = 0) {
             else -> false
         }
     }
+    handleWrap.setOnTouchListener(headerDragListener)
+    hdr.setOnTouchListener(headerDragListener)
 
     btnClose.setOnClickListener { dlg.dismiss() }
     dlg.window?.apply {

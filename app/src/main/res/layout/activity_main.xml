@@ -295,16 +295,23 @@
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_magnet" />
 
+                <View
+                    android:id="@+id/gridBarDividerMid"
+                    android:layout_width="1dp"
+                    android:layout_height="22dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:background="#CBD5E1"
+                    android:visibility="visible" />
+
                 <ImageButton
                     android:id="@+id/btnGridEditToggle"
                     android:layout_width="38dp"
                     android:layout_height="36dp"
-                    android:layout_marginStart="2dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:contentDescription="Grid Edit Mode"
                     android:padding="7dp"
                     android:scaleType="centerInside"
-                    android:src="@drawable/ic_grid" />
+                    android:src="@drawable/ic_grid_settings" />
 
                 <View
                     android:id="@+id/gridEditDivider"
@@ -424,15 +431,21 @@
                         android:textStyle="bold"
                         android:visibility="gone" />
 
+                    <View
+                        android:id="@+id/gridSettingsDivider"
+                        android:layout_width="1dp"
+                        android:layout_height="22dp"
+                        android:layout_marginHorizontal="4dp"
+                        android:background="#CBD5E1" />
+
                     <ImageButton
                         android:id="@+id/btnGridSettings"
                         android:layout_width="38dp"
                         android:layout_height="36dp"
-                        android:layout_marginHorizontal="2dp"
                         android:contentDescription="Grid Settings"
-                        android:padding="4dp"
+                        android:padding="7dp"
                         android:scaleType="centerInside"
-                        android:src="@drawable/ic_grid_settings" />
+                        android:src="@drawable/ic_settings" />
                 </LinearLayout>
             </LinearLayout>
         </HorizontalScrollView>
