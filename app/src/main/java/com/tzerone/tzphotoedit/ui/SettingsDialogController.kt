@@ -823,7 +823,7 @@ object SettingsDialogController {
                 )
             ) { body, _ ->
                 body.addView(TextView(context).apply {
-                    text = "Restore theme, toolbar order, grid & snap settings, and workspace preferences to defaults?"
+                    text = "Reset all customized settings (theme, toolbar order & HUD positions, grid & snap, remembered styles, export defaults, and workspace preferences) to defaults? Your saved images, projects, fonts, and presets will not be deleted."
                     textSize = 13.5f
                     setLineSpacing(0f, 1.25f)
                     setTextColor(ThemeManager.textSecondary(d))

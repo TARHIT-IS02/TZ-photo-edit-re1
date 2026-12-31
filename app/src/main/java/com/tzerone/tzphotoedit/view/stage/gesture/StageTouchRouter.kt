@@ -169,6 +169,11 @@ internal fun CanvasStageView.onTouchEventImpl(event: MotionEvent): Boolean {
         activePointers[event.getPointerId(0)] = event.x to event.y
         gestureActive = false
         gestureWaitingAllUp = false
+        if (dragMode == DragMode.MARQUEE || marqueeRect != null) {
+            marqueeRect = null
+            dragMode = DragMode.NONE
+            invalidate()
+        }
         emptyTapPending = false
         doubleTapConsumedGesture = false
         gesturePid0 = -1

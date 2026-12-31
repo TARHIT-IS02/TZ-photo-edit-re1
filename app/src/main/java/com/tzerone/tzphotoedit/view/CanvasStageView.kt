@@ -986,6 +986,12 @@ class CanvasStageView @JvmOverloads constructor(
     override fun onAttachedToWindow() { super.onAttachedToWindow(); onAttachedToWindowImpl() }
     override fun onDetachedFromWindow() { super.onDetachedFromWindow(); onDetachedFromWindowImpl() }
     override fun onWindowVisibilityChanged(visibility: Int) { super.onWindowVisibilityChanged(visibility); onWindowVisibilityChangedImpl(visibility) }
+    override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
+        super.onWindowFocusChanged(hasWindowFocus)
+        if (!hasWindowFocus && (dragMode == DragMode.MARQUEE || marqueeRect != null)) {
+            cancelSingleFingerInteractions()
+        }
+    }
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) { super.onSizeChanged(w, h, oldw, oldh); onSizeChangedImpl(w, h, oldw, oldh) }
     fun getViewportMetrics(): FloatArray = getViewportMetricsImpl()
     fun computeSelectionViewBoundsRect(): RectF? = computeSelectionViewBoundsRectImpl()

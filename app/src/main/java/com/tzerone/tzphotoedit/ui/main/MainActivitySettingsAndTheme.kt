@@ -97,11 +97,19 @@ internal fun MainActivity.openSettingsDialogImpl() {
                 val defaultSettings = AppSettingsStore.get(this)
                 val defaultGrid = GridState(
                     snap = defaultSettings.snapEnabled,
-                    artboardSnap = defaultSettings.artboardSnapEnabled
+                    artboardSnap = defaultSettings.artboardSnapEnabled,
+                    size = defaultSettings.defaultGridSize,
+                    opacity = defaultSettings.defaultGridOpacity,
+                    color = defaultSettings.defaultGridColor,
+                    snapStrength = defaultSettings.defaultSnapStrength,
+                    magneticField = defaultSettings.defaultMagneticField,
+                    advancedGrid = defaultSettings.defaultAdvancedGrid
                 )
+                cachedAdvancedGridTool = defaultSettings.advancedGridTool
                 project = project.copy(grid = defaultGrid)
                 binding.canvasStage.project = project
                 binding.canvasStage.grid = defaultGrid
+                binding.canvasStage.selectedGuideIndex = -1
                 binding.canvasStage.gridEditMode = false
                 binding.canvasStage.resetZoomToFit()
                 applyAppSettings(defaultSettings)

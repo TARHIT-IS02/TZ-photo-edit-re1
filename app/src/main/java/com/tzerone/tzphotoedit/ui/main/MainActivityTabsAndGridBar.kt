@@ -429,7 +429,6 @@ internal fun MainActivity.syncFloatingGridBarImpl() {
     binding.gridEditControlsGroup.visibility = if (editOn) View.VISIBLE else View.GONE
 
     if (editOn) {
-        fun boxBg() = ThemeManager.pillDrawable(this, dark, active = false, radiusDp = 8)
         val hasH = project.grid.hGuides.isNotEmpty()
         val hasV = project.grid.vGuides.isNotEmpty()
 
@@ -447,11 +446,11 @@ internal fun MainActivity.syncFloatingGridBarImpl() {
         binding.btnGridClearV.visibility = View.GONE
         binding.btnGridCount.visibility = View.GONE
         binding.btnGridPos.visibility = View.GONE
-        binding.btnGridDelGuide.background = boxBg()
+        binding.btnGridDelGuide.background = null
         binding.btnGridDelGuide.setColorFilter(danger)
         binding.btnGridDelGuide.alpha = if (binding.canvasStage.selectedGuideIndex >= 0) 1f else 0.45f
         binding.btnGridDelGuide.visibility = if (advOn) View.GONE else View.VISIBLE
-        binding.btnGridSettings.background = boxBg()
+        binding.btnGridSettings.background = null
         binding.btnGridSettings.setColorFilter(txtPri)
     }
 }

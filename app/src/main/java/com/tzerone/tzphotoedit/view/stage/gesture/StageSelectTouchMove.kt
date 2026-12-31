@@ -2,6 +2,7 @@ package com.tzerone.tzphotoedit.view
 
 import android.graphics.RectF
 import android.view.HapticFeedbackConstants
+import android.view.InputDevice
 import android.view.MotionEvent
 import com.tzerone.tzphotoedit.engine.AdvancedGridMath
 import com.tzerone.tzphotoedit.engine.LayerTransformMath
@@ -39,11 +40,12 @@ internal fun CanvasStageView.handleSelectActionMove(event: MotionEvent, px: Floa
             }
             dragMode = DragMode.MARQUEE
             emptyTapPending = false
-            marqueeRect = RectF(touchStartProjX, touchStartProjY, px, py)
+            val mr = marqueeRect ?: RectF().also { marqueeRect = it }
+            mr.set(touchStartProjX, touchStartProjY, px, py)
             selectedLayerIds = MultiSelectAndArtboardMath.selectIntersectingLayers(
                 tempSelectableLayers, touchStartProjX, touchStartProjY, px, py
             )
-            invalidate()
+            postInvalidateOnAnimation()
             return true
         }
     }
@@ -110,20 +112,25 @@ internal fun CanvasStageView.handleSelectActionMove(event: MotionEvent, px: Floa
         return true
     }
     if (dragMode == DragMode.MARQUEE) {
+        if (event.isFromSource(InputDevice.SOURCE_MOUSE) && event.buttonState == 0) {
+            finalizeMarqueeSelection(applySelection = true)
+            return true
+        }
         tempSelectableLayers.clear()
         for (l in project.layers) {
             if (!project.isLayerEffectivelyHidden(l, gMap) && !project.isLayerEffectivelyLocked(l, gMap)) {
                 tempSelectableLayers.add(l)
             }
         }
-        marqueeRect = RectF(touchStartProjX, touchStartProjY, px, py)
+        val mr = marqueeRect ?: RectF().also { marqueeRect = it }
+        mr.set(touchStartProjX, touchStartProjY, px, py)
         val hitIds = MultiSelectAndArtboardMath.selectIntersectingLayers(
             tempSelectableLayers, touchStartProjX, touchStartProjY, px, py
         )
         if (hitIds != selectedLayerIds) {
             selectedLayerIds = hitIds
         }
-        invalidate()
+        postInvalidateOnAnimation()
         return true
     }
     if (emptyTapPending && hypot(event.x - touchStartViewX, event.y - touchStartViewY) >= dpPx(5f)) {

@@ -176,6 +176,14 @@ object AppSettingsStore {
 
     @Synchronized
     fun reset(context: Context): AppSettingsData {
+        cachedShapeStyle = null
+        runCatching {
+            context.applicationContext
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove(KEY_REMEMBERED_SHAPE_STYLE)
+                .apply()
+        }
         return replace(context, AppSettingsData())
     }
 

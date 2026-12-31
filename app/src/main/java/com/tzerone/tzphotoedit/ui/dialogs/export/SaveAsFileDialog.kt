@@ -66,8 +66,8 @@ internal fun ExportAndSizeDialogs.showSaveAsFileDialogImpl(
     root.addView(tvFmtLabel)
 
     val formatItems = listOf(
-        CompactDropdown.Item("svg", "SVG (Vector)", "SVG (.svg)"),
-        CompactDropdown.Item("psd", "PSD (Photoshop)", "PSD (.psd)")
+        CompactDropdown.Item("psd", "PSD (Photoshop)", "PSD (.psd)"),
+        CompactDropdown.Item("svg", "SVG (Vector)", "SVG (.svg)")
     )
     val initFmtCode = AppSettingsStore.get(context).saveFileDefaultFormat
         .lowercase(Locale.US)

@@ -555,6 +555,14 @@ object ToolsModifierStore {
             areaCache[area] = defaultToolsFor(area)
         }
         initialized = true
+        runCatching {
+            context.applicationContext
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .remove(KEY_HUD_SLOTS)
+                .remove(KEY_HUD_SLOTS_LEGACY_V1)
+                .apply()
+        }
         persistLocked(context)
     }
 

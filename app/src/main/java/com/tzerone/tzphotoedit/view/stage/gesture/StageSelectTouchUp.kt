@@ -24,31 +24,7 @@ internal fun CanvasStageView.handleSelectActionUp(event: MotionEvent): Boolean {
         return true
     }
     if (dragMode == DragMode.MARQUEE) {
-        val finalRect = marqueeRect
-        marqueeRect = null
-        dragMode = DragMode.NONE
-        if (finalRect != null && event.actionMasked == MotionEvent.ACTION_UP) {
-            val gMap = project.groupMap()
-            val selectableLayers = project.layers.filter {
-                !project.isLayerEffectivelyHidden(it, gMap) && !project.isLayerEffectivelyLocked(it, gMap)
-            }
-            val hitIds = MultiSelectAndArtboardMath.selectIntersectingLayers(
-                selectableLayers, finalRect.left, finalRect.top, finalRect.right, finalRect.bottom
-            )
-            if (hitIds.size >= 2) {
-                selectedLayerIds = hitIds
-                onMultiLayerSelected?.invoke(hitIds)
-            } else if (hitIds.size == 1) {
-                selectedLayerIds = emptySet()
-                onLayerSelected?.invoke(hitIds.first())
-            } else {
-                selectedLayerIds = emptySet()
-                onLayerSelected?.invoke(null)
-            }
-        } else {
-            selectedLayerIds = emptySet()
-        }
-        invalidate()
+        finalizeMarqueeSelection(applySelection = event.actionMasked == MotionEvent.ACTION_UP)
         return true
     }
     if (!lockLayerSelectionOnCanvas && tappedMultiId != null && !dragSlopPassed && !dragSnapshotSent && !doubleTapConsumedGesture &&
@@ -106,4 +82,36 @@ internal fun CanvasStageView.handleSelectActionUp(event: MotionEvent): Boolean {
     clearDragBoundsCache()
     invalidate()
     return true
+}
+
+internal fun CanvasStageView.finalizeMarqueeSelection(applySelection: Boolean) {
+    val finalRect = marqueeRect
+    marqueeRect = null
+    dragMode = DragMode.NONE
+    emptyTapPending = false
+    if (applySelection && finalRect != null) {
+        val gMap = project.groupMap()
+        tempSelectableLayers.clear()
+        for (l in project.layers) {
+            if (!project.isLayerEffectivelyHidden(l, gMap) && !project.isLayerEffectivelyLocked(l, gMap)) {
+                tempSelectableLayers.add(l)
+            }
+        }
+        val hitIds = MultiSelectAndArtboardMath.selectIntersectingLayers(
+            tempSelectableLayers, finalRect.left, finalRect.top, finalRect.right, finalRect.bottom
+        )
+        if (hitIds.size >= 2) {
+            selectedLayerIds = hitIds
+            onMultiLayerSelected?.invoke(hitIds)
+        } else if (hitIds.size == 1) {
+            selectedLayerIds = emptySet()
+            onLayerSelected?.invoke(hitIds.first())
+        } else {
+            selectedLayerIds = emptySet()
+            onLayerSelected?.invoke(null)
+        }
+    } else {
+        selectedLayerIds = emptySet()
+    }
+    invalidate()
 }
