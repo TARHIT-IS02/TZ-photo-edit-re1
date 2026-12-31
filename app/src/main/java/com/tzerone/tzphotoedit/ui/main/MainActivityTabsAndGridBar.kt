@@ -335,7 +335,8 @@ internal fun MainActivity.setupFloatingGridBarImpl() {
         saveAutoSave()
     }
     binding.btnGridEditToggle.setOnClickListener {
-        showGridSlidersBottomPopup()
+        binding.canvasStage.gridEditMode = !binding.canvasStage.gridEditMode
+        syncFloatingGridBar()
     }
     binding.btnGridAddH.setOnClickListener {
         binding.canvasStage.addGuide(horizontal = true)
@@ -409,19 +410,19 @@ internal fun MainActivity.syncFloatingGridBarImpl() {
 
     binding.floatingGridBarCard.background = hudCardBackground(dark)
     binding.gridEditDivider.setBackgroundColor(ThemeManager.dividerColor(dark))
-    binding.gridEditDivider.visibility = View.VISIBLE
 
     val snapOn = project.grid.snap
     val editOn = binding.canvasStage.gridEditMode
     val txtPri = ThemeManager.textPrimary(dark)
     val danger = ThemeManager.dangerColor(dark)
 
-    binding.btnGridMagnet.background = null
+    binding.btnGridMagnet.background = if (snapOn) makeGridBlueActiveDrawable() else null
     binding.btnGridMagnet.setColorFilter(if (snapOn) blue else txtPri)
 
-    binding.btnGridEditToggle.background = null
-    binding.btnGridEditToggle.setColorFilter(txtPri)
+    binding.btnGridEditToggle.background = if (editOn) makeGridBlueActiveDrawable() else null
+    binding.btnGridEditToggle.setColorFilter(if (editOn) blue else txtPri)
 
+    binding.gridEditDivider.visibility = if (editOn) View.VISIBLE else View.GONE
     binding.gridEditControlsGroup.visibility = if (editOn) View.VISIBLE else View.GONE
 
     if (editOn) {
@@ -1490,146 +1491,16 @@ internal fun MainActivity.showGridSlidersBottomPopup(initialTab: Int = 0) {
     }
     normCountWrap.addView(normPresetRow)
 
-    // Position tab (Normal Grid) with restored live guide-line selector (H/V + Prev/Next + canvas tap)
-    val guideSelBar = LinearLayout(this).apply {
+    // Position tab (Normal Grid) — clean reference layout, responds to canvas guide selection
+    val curGuidePos = binding.canvasStage.getSelectedGuidePosition()
+    val guidePctInit = if (curGuidePos != null) (curGuidePos * 100f).roundToInt().coerceIn(1, 99) else 50
+    val posLabel = if (curGuidePos != null) "Selected Guide Position" else "Guide Position (tap a guide line first)"
+    val setPosUi = addSliderRowTo(normPosWrap, posLabel, 1, 99, guidePctInit, "%", enabled = curGuidePos != null) { pct ->
+        binding.canvasStage.setSelectedGuidePosition(pct / 100f)
+    }
+    val posPresetRow = LinearLayout(this).apply {
         orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(2), dp(2), dp(2), dp(8))
-    }
-    lateinit var btnAxisH: TextView
-    lateinit var btnAxisV: TextView
-    lateinit var tvGuideSelLabel: TextView
-    lateinit var setPosUi: (Int) -> Unit
-    lateinit var posPresetRow: LinearLayout
-    lateinit var btnDelSelGuide: TextView
-
-    fun activeAxisList(): List<Float> {
-        return if (binding.canvasStage.selectedGuideIsHorizontal) project.grid.hGuides else project.grid.vGuides
-    }
-
-    fun refreshGuideSelectorUi() {
-        val isH = binding.canvasStage.selectedGuideIsHorizontal
-        btnAxisH.background = ThemeManager.pillDrawable(this, dark, active = isH, radiusDp = 8)
-        btnAxisH.setTextColor(if (isH) txtPri else txtSec)
-        btnAxisV.background = ThemeManager.pillDrawable(this, dark, active = !isH, radiusDp = 8)
-        btnAxisV.setTextColor(if (!isH) txtPri else txtSec)
-
-        val list = activeAxisList()
-        if (list.isEmpty()) {
-            binding.canvasStage.selectedGuideIndex = -1
-            tvGuideSelLabel.text = "No ${if (isH) "H" else "V"} guides"
-            posPresetRow.alpha = 0.45f
-            btnDelSelGuide.alpha = 0.45f
-            btnDelSelGuide.isEnabled = false
-        } else {
-            val idx = binding.canvasStage.selectedGuideIndex.coerceIn(0, list.lastIndex)
-            binding.canvasStage.selectedGuideIndex = idx
-            val pct = (list[idx] * 100f).roundToInt().coerceIn(1, 99)
-            tvGuideSelLabel.text = "${if (isH) "H" else "V"} #${idx + 1}/${list.size} • $pct%"
-            syncing = true
-            setPosUi(pct)
-            syncing = false
-            posPresetRow.alpha = 1f
-            btnDelSelGuide.alpha = 1f
-            btnDelSelGuide.isEnabled = true
-            binding.canvasStage.invalidate()
-        }
-    }
-
-    btnAxisH = TextView(this).apply {
-        text = "H"
-        textSize = 11.5f
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
-        setPadding(dp(12), dp(6), dp(12), dp(6))
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            marginEnd = dp(4)
-        }
-        setOnClickListener {
-            binding.canvasStage.selectedGuideIsHorizontal = true
-            binding.canvasStage.selectedGuideIndex = if (project.grid.hGuides.isNotEmpty()) 0 else -1
-            refreshGuideSelectorUi()
-        }
-    }
-    btnAxisV = TextView(this).apply {
-        text = "V"
-        textSize = 11.5f
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
-        setPadding(dp(12), dp(6), dp(12), dp(6))
-        layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            marginEnd = dp(8)
-        }
-        setOnClickListener {
-            binding.canvasStage.selectedGuideIsHorizontal = false
-            binding.canvasStage.selectedGuideIndex = if (project.grid.vGuides.isNotEmpty()) 0 else -1
-            refreshGuideSelectorUi()
-        }
-    }
-    val btnPrevG = TextView(this).apply {
-        text = "‹"
-        textSize = 16f
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(txtPri)
-        gravity = Gravity.CENTER
-        background = ThemeManager.circleButtonDrawable(this@showGridSlidersBottomPopup, dark)
-        ThemeManager.styleOutlineCircleView(this)
-        layoutParams = LinearLayout.LayoutParams(dp(28), dp(28))
-        setOnClickListener {
-            val list = activeAxisList()
-            if (list.isNotEmpty()) {
-                val cur = binding.canvasStage.selectedGuideIndex.coerceIn(0, list.lastIndex)
-                binding.canvasStage.selectedGuideIndex = (cur - 1 + list.size) % list.size
-                refreshGuideSelectorUi()
-            }
-        }
-    }
-    tvGuideSelLabel = TextView(this).apply {
-        text = "No guide"
-        textSize = 11.5f
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(txtPri)
-        gravity = Gravity.CENTER
-        isSingleLine = true
-        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-    }
-    val btnNextG = TextView(this).apply {
-        text = "›"
-        textSize = 16f
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(txtPri)
-        gravity = Gravity.CENTER
-        background = ThemeManager.circleButtonDrawable(this@showGridSlidersBottomPopup, dark)
-        ThemeManager.styleOutlineCircleView(this)
-        layoutParams = LinearLayout.LayoutParams(dp(28), dp(28))
-        setOnClickListener {
-            val list = activeAxisList()
-            if (list.isNotEmpty()) {
-                val cur = binding.canvasStage.selectedGuideIndex.coerceIn(0, list.lastIndex)
-                binding.canvasStage.selectedGuideIndex = (cur + 1) % list.size
-                refreshGuideSelectorUi()
-            }
-        }
-    }
-    guideSelBar.addView(btnAxisH)
-    guideSelBar.addView(btnAxisV)
-    guideSelBar.addView(btnPrevG)
-    guideSelBar.addView(tvGuideSelLabel)
-    guideSelBar.addView(btnNextG)
-    normPosWrap.addView(guideSelBar)
-
-    val initPosPct = binding.canvasStage.getSelectedGuidePosition()?.let { (it * 100f).roundToInt().coerceIn(1, 99) } ?: 50
-    setPosUi = addSliderRowTo(normPosWrap, "Guide Position", 1, 99, initPosPct, "%") { pct ->
-        if (activeAxisList().isNotEmpty()) {
-            binding.canvasStage.setSelectedGuidePosition(pct / 100f)
-            val isH = binding.canvasStage.selectedGuideIsHorizontal
-            val list = activeAxisList()
-            val idx = binding.canvasStage.selectedGuideIndex.coerceIn(0, list.lastIndex)
-            tvGuideSelLabel.text = "${if (isH) "H" else "V"} #${idx + 1}/${list.size} • $pct%"
-        }
-    }
-    posPresetRow = LinearLayout(this).apply {
-        orientation = LinearLayout.HORIZONTAL
+        alpha = if (curGuidePos != null) 1f else 0.45f
         setPadding(0, dp(4), 0, dp(10))
     }
     for (pct in listOf(20, 25, 33, 50, 67, 75, 80)) {
@@ -1646,31 +1517,29 @@ internal fun MainActivity.showGridSlidersBottomPopup(initialTab: Int = 0) {
                 if (pct != 80) marginEnd = dp(4)
             }
             setOnClickListener {
-                if (activeAxisList().isEmpty()) return@setOnClickListener
+                if (curGuidePos == null) return@setOnClickListener
                 syncing = true; setPosUi(pct); syncing = false
                 binding.canvasStage.setSelectedGuidePosition(pct / 100f)
-                refreshGuideSelectorUi()
             }
         })
     }
     normPosWrap.addView(posPresetRow)
-    btnDelSelGuide = TextView(this).apply {
-        text = "Delete Selected Guide"
-        textSize = 12f
-        typeface = Typeface.DEFAULT_BOLD
-        setTextColor(danger)
-        gravity = Gravity.CENTER
-        background = ThemeManager.pillDrawable(this@showGridSlidersBottomPopup, dark, active = false, radiusDp = 10)
-        setPadding(dp(12), dp(10), dp(12), dp(10))
-        setOnClickListener {
-            if (activeAxisList().isEmpty()) return@setOnClickListener
-            binding.canvasStage.deleteSelectedGuide()
-            syncFloatingGridBar()
-            refreshGuideSelectorUi()
-        }
+    if (curGuidePos != null) {
+        normPosWrap.addView(TextView(this).apply {
+            text = "Delete Selected Guide"
+            textSize = 12f
+            typeface = Typeface.DEFAULT_BOLD
+            setTextColor(danger)
+            gravity = Gravity.CENTER
+            background = ThemeManager.pillDrawable(this@showGridSlidersBottomPopup, dark, active = false, radiusDp = 10)
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            setOnClickListener {
+                binding.canvasStage.deleteSelectedGuide()
+                syncFloatingGridBar()
+                dlg.dismiss()
+            }
+        })
     }
-    normPosWrap.addView(btnDelSelGuide)
-    refreshGuideSelectorUi()
 
     // Style tab (Normal Grid)
     addToggleRowTo(normStyleWrap, "Custom Guide Lines", project.grid.showGuides) { c ->

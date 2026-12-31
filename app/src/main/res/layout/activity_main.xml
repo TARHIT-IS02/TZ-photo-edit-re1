@@ -295,23 +295,24 @@
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_magnet" />
 
+                <ImageButton
+                    android:id="@+id/btnGridEditToggle"
+                    android:layout_width="38dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="Grid Edit Mode"
+                    android:padding="7dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_grid" />
+
                 <View
                     android:id="@+id/gridEditDivider"
                     android:layout_width="1dp"
                     android:layout_height="22dp"
                     android:layout_marginHorizontal="4dp"
                     android:background="#CBD5E1"
-                    android:visibility="visible" />
-
-                <ImageButton
-                    android:id="@+id/btnGridEditToggle"
-                    android:layout_width="38dp"
-                    android:layout_height="36dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="Grid Settings"
-                    android:padding="7dp"
-                    android:scaleType="centerInside"
-                    android:src="@drawable/ic_grid_settings" />
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/gridEditControlsGroup"
@@ -403,8 +404,8 @@
 
                     <ImageButton
                         android:id="@+id/btnGridDelGuide"
-                        android:layout_width="34dp"
-                        android:layout_height="30dp"
+                        android:layout_width="38dp"
+                        android:layout_height="36dp"
                         android:layout_marginHorizontal="2dp"
                         android:contentDescription="Delete Guide"
                         android:padding="6dp"
@@ -425,8 +426,8 @@
 
                     <ImageButton
                         android:id="@+id/btnGridSettings"
-                        android:layout_width="34dp"
-                        android:layout_height="30dp"
+                        android:layout_width="38dp"
+                        android:layout_height="36dp"
                         android:layout_marginHorizontal="2dp"
                         android:contentDescription="Grid Settings"
                         android:padding="4dp"

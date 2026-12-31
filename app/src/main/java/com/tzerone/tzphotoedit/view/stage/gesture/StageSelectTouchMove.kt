@@ -130,11 +130,17 @@ internal fun CanvasStageView.handleSelectActionMove(event: MotionEvent, px: Floa
         emptyTapPending = false
     }
     if (dragMode == DragMode.MOVE_GUIDE) {
+        if (!dragSlopPassed) {
+            if (hypot(event.x - touchStartViewX, event.y - touchStartViewY) < dpPx(6f)) {
+                return true
+            }
+            dragSlopPassed = true
+        }
         val ab = project.activeArtboard()
         val pw = ab.width.toFloat().coerceAtLeast(1f)
         val ph = ab.height.toFloat().coerceAtLeast(1f)
-        var snappedLx = px - ab.x
-        var snappedLy = py - ab.y
+        var snappedLx = if (selectedGuideIsHorizontal) (px - ab.x) else (guideDragStartNorm * pw + (px - touchStartProjX))
+        var snappedLy = if (selectedGuideIsHorizontal) (guideDragStartNorm * ph + (py - touchStartProjY)) else (py - ab.y)
         if (advancedGridTool && grid.snap) {
             val sp = SnapEngine.snapPoint(
                 x = snappedLx,

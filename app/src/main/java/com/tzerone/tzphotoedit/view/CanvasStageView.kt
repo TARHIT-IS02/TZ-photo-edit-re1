@@ -204,6 +204,7 @@ class CanvasStageView @JvmOverloads constructor(
         }
     var selectedGuideIsHorizontal: Boolean = true
     var selectedGuideIndex: Int = -1
+    internal var guideDragStartNorm: Float = 0.5f
     var onGridChanged: ((GridState) -> Unit)? = null
     var onGuideSelected: ((Boolean, Int, Float) -> Unit)? = null
 

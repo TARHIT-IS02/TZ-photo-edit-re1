@@ -54,6 +54,7 @@ internal fun CanvasStageView.handleSelectActionDown(event: MotionEvent, px: Floa
             selectedGuideIndex = if (pickH) bestH else bestV
             dragMode = DragMode.MOVE_GUIDE
             val normPos = if (pickH) grid.hGuides[bestH] else grid.vGuides[bestV]
+            guideDragStartNorm = normPos
             onGuideSelected?.invoke(pickH, selectedGuideIndex, normPos)
             invalidate()
             return true
