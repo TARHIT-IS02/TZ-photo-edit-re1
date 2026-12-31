@@ -164,8 +164,9 @@ internal fun buildGridSnapSettingsTab(
                 callbacks.onSettingsChanged(updatedS)
                 callbacks.onUpdateGrid(nextG, false)
                 ui.syncingGridUi = true
-                swGridOverlay.setCheckedSilently(!updatedS.advancedGridTool)
-                swEnableAdvEngine.setCheckedSilently(updatedS.advancedGridTool)
+                if (swEnableAdvEngine.isChecked != updatedS.advancedGridTool) {
+                    swEnableAdvEngine.setCheckedAnimatedSilently(updatedS.advancedGridTool)
+                }
                 ui.syncingGridUi = false
                 syncAdvanceGridUi(updatedS, nextG)
             }
@@ -920,8 +921,9 @@ internal fun buildGridSnapSettingsTab(
                 callbacks.onSettingsChanged(updated)
                 callbacks.onUpdateGrid(nextG, false)
                 ui.syncingGridUi = true
-                swEnableAdvEngine.setCheckedSilently(updated.advancedGridTool)
-                swGridOverlay.setCheckedSilently(!updated.advancedGridTool)
+                if (swGridOverlay.isChecked != !updated.advancedGridTool) {
+                    swGridOverlay.setCheckedAnimatedSilently(!updated.advancedGridTool)
+                }
                 ui.syncingGridUi = false
                 syncAdvanceGridUi(updated, nextG)
             }
@@ -1408,7 +1410,7 @@ internal fun buildGridSnapSettingsTab(
             val cfg = g.advancedGrid.normalized()
             val ab = callbacks.getProject().activeArtboard()
             tvAdvInfoPill.text = AdvancedGridMath.formatInfoLabel(ab.width.toFloat(), ab.height.toFloat(), cfg)
-            swEnableAdvEngine.setCheckedSilently(s.advancedGridTool)
+            if (swEnableAdvEngine.isChecked != s.advancedGridTool) swEnableAdvEngine.setCheckedSilently(s.advancedGridTool)
             swAdvShowGrid.setCheckedSilently(g.enabled)
             swAdvRulers.setCheckedSilently(cfg.rulers)
             currentAdvMode = cfg.mode
@@ -1466,7 +1468,7 @@ internal fun buildGridSnapSettingsTab(
 
     val syncFromState: (AppSettingsData, GridState) -> Unit = { s, g ->
         syncGuidesCardUi(g)
-        swGridOverlay.setCheckedSilently(!s.advancedGridTool)
+        if (swGridOverlay.isChecked != !s.advancedGridTool) swGridOverlay.setCheckedSilently(!s.advancedGridTool)
         swCustomGuides.setCheckedSilently(g.showGuides)
         setGridSizeSlider(g.size)
         setGridOpacitySlider(g.opacity)

@@ -100,6 +100,10 @@ class TzStretchSwitch @JvmOverloads constructor(
         setChecked(checked, animate = false, notify = false)
     }
 
+    fun setCheckedAnimatedSilently(checked: Boolean) {
+        setChecked(checked, animate = true, notify = false)
+    }
+
     override fun toggle() {
         setChecked(!checkedState, animate = true, notify = true)
     }
